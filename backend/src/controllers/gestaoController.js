@@ -1,8 +1,8 @@
 const authRelatorioService = require("../services/authRelatorioService");
 
-function login(req, res) {
-  const { matricula, senha } = req.body;
-  const resultado = authRelatorioService.autenticar(matricula, senha);
+async function login(req, res) {
+  const { matricula, senha } = req.body || {};
+  const resultado = await authRelatorioService.autenticar(matricula, senha);
 
   if (resultado.erro) {
     return res.status(401).json({ erro: resultado.erro });
@@ -11,17 +11,18 @@ function login(req, res) {
   return res.status(200).json(resultado);
 }
 
-function usuarios(req, res) {
-  return res.status(200).json({ usuarios: authRelatorioService.listarUsuarios() });
+async function usuarios(req, res) {
+  return res.status(200).json({ usuarios: [] });
 }
 
-function relatorioDiario(req, res) {
+async function relatorioDiario(req, res) {
   const { data } = req.query;
-  return res.status(200).json(authRelatorioService.gerarRelatorioDiario(data));
+  const resumo = await authRelatorioService.resumoDiario(data);
+  return res.status(200).json(resumo);
 }
 
-function auditoria(req, res) {
-  return res.status(200).json({ registros: authRelatorioService.gerarRelatorioAuditoria() });
+async function auditoria(req, res) {
+  return res.status(200).json({ registros: [] });
 }
 
 module.exports = {

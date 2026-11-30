@@ -1,97 +1,95 @@
-const filaService = require("./filaService");
+const { get, all } = require("../config/db");
 
-const USUARIOS = [
-  {
-    id: 1,
-    nome: "Atendente Padrão",
-    matricula: "ATD01",
-    senha: "123",
-    perfil: "ATENDENTE"
-  },
-  {
-    id: 2,
-    nome: "Gestor Operacional",
-    matricula: "GES01",
-    senha: "123",
-    perfil: "GESTOR"
-  }
-];
-
-function autenticar(matricula, senha) {
+async function autenticar(matricula, senha) {
   const mat = String(matricula || "").trim().toUpperCase();
-  const pass = String(senha || "").trim();
+  const sen = String(senha || "").trim();
 
-  const usuario = USUARIOS.find((u) => u.matricula === mat && u.senha === pass);
-  if (!usuario) {
+  if (!mat || !sen) {
+    return { erro: "Informe matrícula e senha." };
+  }
+
+  const usuario = await get(
+    `SELECT id, matricula, nome, perfil, senha_hash, ativo
+     FROM usuarios
+     WHERE UPPER(matricula) = ? AND ativo = 1`,
+    [mat]
+  );
+
+  if (!usuario || usuario.senha_hash !== sen) {
     return { erro: "Matrícula ou senha inválida." };
   }
 
   return {
     usuario: {
       id: usuario.id,
-      nome: usuario.nome,
       matricula: usuario.matricula,
+      nome: usuario.nome,
       perfil: usuario.perfil
     }
   };
 }
 
-function listarUsuarios() {
-  return USUARIOS.map(({ senha, ...resto }) => resto);
-}
+async function resumoDiario(dataParam) {
+  const hoje = new Date();
+  const dataRef =
+    dataParam ||
+    `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(
+      hoje.getDate()
+    ).padStart(2, "0")}`;
 
-function gerarRelatorioDiario(dataIso = new Date().toISOString().slice(0, 10)) {
-  const senhas = filaService.senhas || [];
-  const doDia = senhas.filter((s) => (s.emitidaEm || "").startsWith(dataIso));
+  const rows = await all(
+    `SELECT * FROM senhas WHERE data_referencia = ? ORDER BY id ASC`,
+    [dataRef]
+  );
 
-  const porTipo = ["SP", "SE", "SG"].map((tipo) => {
-    const grupo = doDia.filter((s) => s.tipo === tipo);
-    const atendidas = grupo.filter((s) => s.estado === "ATENDIDA").length;
-    return {
-      tipo,
-      emitidas: grupo.length,
-      atendidas
-    };
-  });
+  const totalEmitidas = rows.length;
+  const aguardando = rows.filter((s) => s.estado === "AGUARDANDO").length;
+  const emAtendimento = rows.filter((s) => s.estado === "EM_ATENDIMENTO").length;
+  const atendidas = rows.filter((s) => s.estado === "ATENDIDA").length;
+  const naoCompareceu = rows.filter((s) => s.estado === "NÃO_COMPARECEU").length;
 
-  const totalEmitidas = doDia.length;
-  const totalAtendidas = doDia.filter((s) => s.estado === "ATENDIDA").length;
-  const naoCompareceram = doDia.filter((s) => s.estado === "NÃO_COMPARECEU").length;
+  const porTipo = {
+    SP: rows.filter((s) => s.tipo === "SP").length,
+    SE: rows.filter((s) => s.tipo === "SE").length,
+    SG: rows.filter((s) => s.tipo === "SG").length
+  };
+
+  const senhasComDuracao = rows.filter(
+    (s) => s.estado === "ATENDIDA" && typeof s.duracao_segundos === "number"
+  );
+  const tempoMedioSegundos =
+    senhasComDuracao.length > 0
+      ? Math.round(
+          senhasComDuracao.reduce((acc, s) => acc + s.duracao_segundos, 0) /
+            senhasComDuracao.length
+        )
+      : 0;
 
   return {
-    data: dataIso,
+    dataReferencia: dataRef,
     totalEmitidas,
-    totalAtendidas,
-    naoCompareceram,
+    aguardando,
+    emAtendimento,
+    atendidas,
+    naoCompareceu,
+    tempoMedioSegundos,
     porTipo,
-    detalhado: doDia.map((s) => ({
-      numero: s.numero,
-      tipo: s.tipo,
-      estado: s.estado,
-      emitidaEm: s.emitidaEm,
-      guiche: s.estado === "ATENDIDA" ? s.guiche : "",
-      atendidoEm: s.estado === "ATENDIDA" ? s.atendidoEm || "" : ""
+    senhas: rows.map((r) => ({
+      id: r.id,
+      numero: r.numero,
+      tipo: r.tipo,
+      estado: r.estado,
+      guiche: r.guiche,
+      chamadas: r.chamadas,
+      emitidaEm: r.emitida_em,
+      iniciadoEm: r.iniciado_em,
+      atendidoEm: r.atendido_em,
+      duracaoSegundos: r.duracao_segundos
     }))
   };
 }
 
-function gerarRelatorioAuditoria() {
-  const senhas = filaService.senhas || [];
-  return senhas.map((s) => ({
-    id: s.id,
-    numero: s.numero,
-    tipo: s.tipo,
-    estado: s.estado,
-    guiche: s.guiche || "-",
-    chamadas: s.chamadas || 0,
-    emitidaEm: s.emitidaEm,
-    ultimaChamadaEm: s.ultimaChamadaEm || "-"
-  }));
-}
-
 module.exports = {
   autenticar,
-  listarUsuarios,
-  gerarRelatorioDiario,
-  gerarRelatorioAuditoria
+  resumoDiario
 };
