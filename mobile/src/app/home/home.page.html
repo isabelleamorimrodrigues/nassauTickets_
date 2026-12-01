@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>nassauTickets</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Status do Sistema</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-text>
+        <p>{{ statusConexao() }}</p>
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Emitir Senha</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label>Tipo de atendimento</ion-label>
+        <ion-select
+          [value]="tipoSelecionado()"
+          (ionChange)="tipoSelecionado.set($event.detail.value)">
+          <ion-select-option value="SG">Geral (SG)</ion-select-option>
+          <ion-select-option value="SP">Preferencial (SP)</ion-select-option>
+          <ion-select-option value="SE">Exames / Especial (SE)</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-button
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="carregando()"
+        (click)="retirarSenha()">
+        @if (carregando()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Retirar Senha
+        }
+      </ion-button>
+
+      @if (senhaGerada(); as senha) {
+        <div class="ion-margin-top">
+          <ion-text color="success">
+            <h3>Senha emitida: {{ senha['codigo'] ?? senha['numero'] ?? senha['senha'] }}</h3>
+          </ion-text>
+        </div>
+      }
+
+      @if (erroEmissao()) {
+        <div class="ion-margin-top">
+          <ion-text color="danger">
+            <p>{{ erroEmissao() }}</p>
+          </ion-text>
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>
