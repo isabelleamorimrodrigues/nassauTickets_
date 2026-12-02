@@ -8,6 +8,7 @@
     </ion-title>
     <ion-buttons slot="end">
       <ion-button routerLink="/atendimento">Atendimento</ion-button>
+      <ion-button routerLink="/gestao">Gestão</ion-button>
     </ion-buttons>
     <ion-badge
       slot="end"
@@ -91,7 +92,7 @@
             </div>
             <div>
               <small>Horário</small>
-              <strong>{{ formatarHora(senha.emitida_em) }}</strong>
+              <strong>{{ formatarHora(senha.emitidaEm || senha.emitida_em) }}</strong>
             </div>
           </div>
 

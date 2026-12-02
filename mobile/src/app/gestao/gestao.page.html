@@ -1,0 +1,177 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Gestão & Relatórios</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/home">
+        <ion-icon slot="start" name="ticket-outline"></ion-icon>
+        Início
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="container-gestao">
+    @if (!usuario(); as _semUsuario) {
+      <ion-card class="card-gestao">
+        <ion-card-header>
+          <ion-card-subtitle>Área Administrativa</ion-card-subtitle>
+          <ion-card-title>Acesso ao Sistema</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-item lines="none" class="campo-form">
+            <ion-label position="stacked">Matrícula</ion-label>
+            <ion-input
+              [ngModel]="matricula()"
+              (ngModelChange)="matricula.set($event || '')"
+              placeholder="Ex.: GES01 ou ATD01">
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" class="campo-form">
+            <ion-label position="stacked">Senha</ion-label>
+            <ion-input
+              type="password"
+              [ngModel]="senha()"
+              (ngModelChange)="senha.set($event || '')"
+              placeholder="Digite sua senha">
+            </ion-input>
+          </ion-item>
+
+          <ion-button
+            expand="block"
+            size="large"
+            [disabled]="carregando()"
+            (click)="entrar()">
+            @if (carregando()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon slot="start" name="log-in-outline"></ion-icon>
+              Entrar
+            }
+          </ion-button>
+
+          @if (erro()) {
+            <div class="alerta-erro">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ erro() }}</span>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      @if (usuario(); as user) {
+        <ion-card class="card-gestao">
+          <ion-card-content class="barra-usuario">
+            <div class="info-usuario">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <div>
+                <strong>{{ user.nome }}</strong>
+                <div class="sub-usuario">
+                  Matrícula: {{ user.matricula }} • <ion-badge color="secondary">{{ user.perfil }}</ion-badge>
+                </div>
+              </div>
+            </div>
+
+            <ion-button fill="outline" color="danger" size="small" (click)="sair()">
+              <ion-icon slot="start" name="log-out-outline"></ion-icon>
+              Sair
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      }
+
+      <ion-card class="card-gestao">
+        <ion-card-header>
+          <ion-card-subtitle>Consolidado Operacional</ion-card-subtitle>
+          <ion-card-title>Relatório Diário</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="linha-filtro">
+            <ion-item lines="none" class="campo-form campo-data">
+              <ion-label position="stacked">Data (AAAA-MM-DD, opcional)</ion-label>
+              <ion-input
+                [ngModel]="dataFiltro()"
+                (ngModelChange)="dataFiltro.set($event || '')"
+                placeholder="Hoje">
+              </ion-input>
+            </ion-item>
+
+            <ion-button (click)="carregarRelatorio()" [disabled]="carregando()">
+              <ion-icon slot="start" name="refresh-outline"></ion-icon>
+              Atualizar
+            </ion-button>
+          </div>
+
+          @if (erro()) {
+            <div class="alerta-erro">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <span>{{ erro() }}</span>
+            </div>
+          }
+
+          @if (relatorio(); as rel) {
+            <p class="data-ref">Referência: <strong>{{ rel.dataReferencia }}</strong></p>
+
+            <div class="grid-metricas">
+              <div class="metrica-box">
+                <span>Emitidas</span>
+                <strong>{{ rel.totalEmitidas }}</strong>
+              </div>
+              <div class="metrica-box">
+                <span>Aguardando</span>
+                <strong>{{ rel.aguardando }}</strong>
+              </div>
+              <div class="metrica-box">
+                <span>Em Atendimento</span>
+                <strong>{{ rel.emAtendimento }}</strong>
+              </div>
+              <div class="metrica-box">
+                <span>Atendidas</span>
+                <strong>{{ rel.atendidas }}</strong>
+              </div>
+              <div class="metrica-box">
+                <span>Não Compareceu</span>
+                <strong>{{ rel.naoCompareceu }}</strong>
+              </div>
+              <div class="metrica-box">
+                <span>Tempo Médio</span>
+                <strong>{{ rel.tempoMedioSegundos }}s</strong>
+              </div>
+            </div>
+
+            <div class="por-tipo-box">
+              <span>SP: <strong>{{ rel.porTipo.SP }}</strong></span>
+              <span>SE: <strong>{{ rel.porTipo.SE }}</strong></span>
+              <span>SG: <strong>{{ rel.porTipo.SG }}</strong></span>
+            </div>
+
+            <h3 class="titulo-lista">Senhas do Dia ({{ rel.senhas.length }})</h3>
+
+            @if (rel.senhas.length === 0) {
+              <p class="texto-vazio">Nenhuma senha registrada nesta data.</p>
+            } @else {
+              <ion-list lines="full">
+                @for (s of rel.senhas; track s.id) {
+                  <ion-item>
+                    <div class="item-senha-rel">
+                      <div>
+                        <strong>{{ s.numero }}</strong> ({{ s.tipo }})
+                        <div class="meta-rel">
+                          Guichê: {{ s.guiche || '-' }} • Duração: {{ s.duracaoSegundos ?? '-' }}s
+                        </div>
+                      </div>
+                      <ion-badge color="primary">{{ s.estado }}</ion-badge>
+                    </div>
+                  </ion-item>
+                }
+              </ion-list>
+            }
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+</ion-content>

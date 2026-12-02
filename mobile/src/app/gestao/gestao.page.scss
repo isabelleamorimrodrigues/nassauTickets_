@@ -1,0 +1,136 @@
+.container-gestao {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-gestao {
+  margin: 0;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.campo-form {
+  --background: #f4f6fa;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.alerta-erro {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #9b1c1c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.barra-usuario {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.info-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  ion-icon {
+    font-size: 2rem;
+    color: var(--ion-color-primary);
+  }
+}
+
+.sub-usuario {
+  font-size: 0.85rem;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.linha-filtro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.campo-data {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.data-ref {
+  margin: 0 0 12px;
+  color: #334155;
+}
+
+.grid-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.metrica-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  span {
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
+  strong {
+    font-size: 1.35rem;
+    color: #0f172a;
+  }
+}
+
+.por-tipo-box {
+  display: flex;
+  justify-content: space-around;
+  background: #eef2ff;
+  color: #1e3a8a;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.titulo-lista {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 8px 0;
+  color: #0f172a;
+}
+
+.item-senha-rel {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.meta-rel {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.texto-vazio {
+  color: #64748b;
+  margin: 0;
+}

@@ -30,6 +30,29 @@ export interface RespostaChamada {
   audio?: string;
 }
 
+export interface UsuarioLogado {
+  id: number;
+  matricula: string;
+  nome: string;
+  perfil: string;
+}
+
+export interface RelatorioDiario {
+  dataReferencia: string;
+  totalEmitidas: number;
+  aguardando: number;
+  emAtendimento: number;
+  atendidas: number;
+  naoCompareceu: number;
+  tempoMedioSegundos: number;
+  porTipo: {
+    SP: number;
+    SE: number;
+    SG: number;
+  };
+  senhas: RespostaSenha[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -63,5 +86,17 @@ export class ApiService {
 
   obterPainel() {
     return this.http.get<{ ultimasSenhas: RespostaSenha[] }>(`${this.baseUrl}/painel`);
+  }
+
+  login(matricula: string, senha: string) {
+    return this.http.post<{ usuario: UsuarioLogado }>(`${this.baseUrl}/auth/login`, {
+      matricula,
+      senha,
+    });
+  }
+
+  obterRelatorioDiario(data?: string) {
+    const query = data ? `?data=${encodeURIComponent(data)}` : '';
+    return this.http.get<RelatorioDiario>(`${this.baseUrl}/gestao/relatorios/diario${query}`);
   }
 }
