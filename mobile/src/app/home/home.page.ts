@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -11,6 +12,7 @@ import {
   IonCardSubtitle,
   IonCardContent,
   IonButton,
+  IonButtons,
   IonText,
   IonSpinner,
   IonIcon,
@@ -42,6 +44,7 @@ interface OpcaoAtendimento {
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -52,6 +55,7 @@ interface OpcaoAtendimento {
     IonCardSubtitle,
     IonCardContent,
     IonButton,
+    IonButtons,
     IonText,
     IonSpinner,
     IonIcon,
