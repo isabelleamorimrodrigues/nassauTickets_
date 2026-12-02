@@ -1,17 +1,51 @@
-# nassauTickets_
+# nassauTickets 
 
-Sistema de controle de atendimento para um Laboratório de Análises Clínicas, desenvolvido com organização de projeto, controle de versão no Git/GitHub, documentação técnica e frontend em React[cite: 1, 7, 8].
+Sistema completo de gerenciamento de filas e atendimento ao público, desenvolvido com arquitetura cliente-servidor para emissão de senhas, operação de guichês, painel de chamadas em tempo real e relatórios administrativos.
 
-## Objetivo
-Gerenciar a emissão, priorização, chamada, atendimento, auditoria e emissão de relatórios de senhas (SP, SG e SE) entre os agentes AS, AA e AC[cite: 1, 3, 4, 5].
+---
+
+## Funcionalidades
+
+* **Autoatendimento / Emissão de Senhas (`/home`):**
+  * Emissão de senhas nas categorias **Geral (`SG`)**, **Preferencial (`SP`)** e **Exames / Especial (`SE`)**.
+  * Geração automática de numeração sequencial por data e tipo, com exibição imediata do comprovante e status de conexão com o servidor.
+* **Atendimento & Painel de Chamadas (`/atendimento`):**
+  * Seleção de guichê ativo (`Guichê 01`, `Guichê 02`, `Guichê 03` ou personalizado).
+  * Chamada automática da próxima senha respeitando a ordem de chegada e a alternância de prioridade (`SP` alternando com `SE` e `SG`).
+  * Fluxo completo de estado da senha: **Chamar Próxima**, **Chamar Novamente**, **Iniciar Atendimento** e **Finalizar Atendimento** (com cálculo automático da duração).
+  * Painel em tempo real exibindo as últimas senhas chamadas e seus respectivos guichês.
+* **Gestão & Relatórios (`/gestao`):**
+  * Autenticação por matrícula e senha para perfis de **Atendente** e **Gestor**.
+  * Relatório diário consolidado (com filtro opcional por data `AAAA-MM-DD`) exibindo totais de senhas emitidas, aguardando, em atendimento, atendidas, não comparecimentos, tempo médio de atendimento e distribuição por categoria (`SP`, `SE`, `SG`).
+
+---
 
 ## Tecnologias Utilizadas
-- **Frontend:** React
-- **Backend:** Node.js
-- **Banco de Dados:** MySQL 8.0
 
-## Arquitetura e Visão Geral
-O projeto é dividido em `frontend/`, `backend/` e `docs/`, integrando o totem do cliente (AC), o terminal do atendente/gestor (AA), o painel de chamadas e a lógica do sistema (AS) com persistência no banco de dados[cite: 2, 3, 6, 8].
+* **Frontend (Mobile / Web):** Angular (Standalone Components & Signals) + Ionic Framework + TypeScript
+* **Backend (API REST):** Node.js + Express
+* **Banco de Dados:** SQLite (`better-sqlite3`)
+
+---
+
+## Estrutura do Projeto
+
+```text
+nassauTickets_/
+├── backend/
+│   ├── data/                  # Banco SQLite local (gerado automaticamente)
+│   └── src/
+│       ├── config/            # Configuração e inicialização do banco (db.js)
+│       ├── controllers/       # Controladores HTTP (fila, gestão, etc.)
+│       ├── routes/            # Definição das rotas da API
+│       └── services/          # Regras de negócio da fila e relatórios
+└── mobile/
+    └── src/
+        └── app/
+            ├── home/          # Tela de emissão de senhas
+            ├── atendimento/   # Controle de guichê e painel de chamadas
+            ├── gestao/        # Login administrativo e relatório diário
+            └── services/      # Integração HTTP com a API (ApiService)
 
 ## Membros
 
