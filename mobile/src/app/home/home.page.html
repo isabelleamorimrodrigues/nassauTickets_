@@ -1,0 +1,111 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>
+      <div class="titulo-header">
+        <ion-icon name="ticket-outline"></ion-icon>
+        <span>nassauTickets</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/atendimento">Atendimento</ion-button>
+      <ion-button routerLink="/gestao">Gestão</ion-button>
+    </ion-buttons>
+    <ion-badge
+      slot="end"
+      class="badge-status"
+      [color]="sistemaOnline() ? 'success' : 'danger'">
+      {{ statusConexao() }}
+    </ion-badge>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="container-app">
+    <ion-card class="card-principal">
+      <ion-card-header>
+        <ion-card-subtitle>Autoatendimento</ion-card-subtitle>
+        <ion-card-title>Selecione o tipo de senha</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="lista-opcoes">
+          @for (opcao of opcoesAtendimento; track opcao.valor) {
+            <button
+              type="button"
+              class="opcao-card"
+              [class.selecionado]="tipoSelecionado() === opcao.valor"
+              (click)="selecionarTipo(opcao.valor)">
+              <div class="opcao-icone">
+                <ion-icon [name]="opcao.icone"></ion-icon>
+              </div>
+              <div class="opcao-texto">
+                <strong>{{ opcao.titulo }}</strong>
+                <span>{{ opcao.descricao }}</span>
+              </div>
+            </button>
+          }
+        </div>
+
+        <ion-button
+          expand="block"
+          size="large"
+          class="btn-emitir"
+          [disabled]="carregando() || !sistemaOnline()"
+          (click)="retirarSenha()">
+          @if (carregando()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon slot="start" name="ticket-outline"></ion-icon>
+            Retirar Senha
+          }
+        </ion-button>
+
+        @if (erroEmissao()) {
+          <div class="alerta-erro">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ erroEmissao() }}</span>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    @if (senhaGerada(); as senha) {
+      <ion-card class="card-comprovante">
+        <ion-card-content>
+          <div class="comprovante-topo">
+            <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+            <span>Senha emitida com sucesso</span>
+          </div>
+
+          <div class="comprovante-numero">
+            {{ senha.numero }}
+          </div>
+
+          <div class="comprovante-detalhes">
+            <div>
+              <small>Tipo</small>
+              <strong>{{ senha.tipo }}</strong>
+            </div>
+            <div>
+              <small>Estado</small>
+              <strong>{{ senha.estado }}</strong>
+            </div>
+            <div>
+              <small>Horário</small>
+              <strong>{{ formatarHora(senha.emitidaEm || senha.emitida_em) }}</strong>
+            </div>
+          </div>
+
+          <ion-button
+            fill="clear"
+            size="small"
+            class="btn-limpar"
+            (click)="limparSenha()">
+            <ion-icon slot="start" name="refresh-outline"></ion-icon>
+            Ocultar comprovante
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+</ion-content>

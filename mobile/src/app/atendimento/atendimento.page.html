@@ -1,0 +1,142 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Atendimento & Painel</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/home">
+        <ion-icon slot="start" name="ticket-outline"></ion-icon>
+        Emitir
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="container-atendimento">
+    <ion-card class="card-painel">
+      <ion-card-header>
+        <ion-card-subtitle>Controle de Guichê</ion-card-subtitle>
+        <ion-card-title>Chamar Senhas</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-item lines="none" class="campo-guiche">
+          <ion-label position="stacked">Guichê ativo</ion-label>
+          <ion-input
+            [ngModel]="guiche()"
+            (ngModelChange)="guiche.set($event || '')"
+            placeholder="Ex.: Guichê 01">
+          </ion-input>
+        </ion-item>
+
+        <ion-button
+          expand="block"
+          size="large"
+          class="btn-chamar"
+          [disabled]="carregando()"
+          (click)="chamarProxima()">
+          @if (carregando()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon slot="start" name="megaphone-outline"></ion-icon>
+            Chamar Próxima Senha
+          }
+        </ion-button>
+
+        @if (mensagemAudio()) {
+          <div class="alerta-audio">
+            <ion-icon name="volume-high-outline"></ion-icon>
+            <span>{{ mensagemAudio() }}</span>
+          </div>
+        }
+
+        @if (mensagemErro()) {
+          <div class="alerta-erro">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ mensagemErro() }}</span>
+          </div>
+        }
+
+        @if (senhaAtiva(); as senha) {
+          <div class="senha-ativa-box">
+            <div class="senha-ativa-topo">
+              <span>SENHA ATIVA</span>
+              <ion-badge color="primary">{{ senha.estado }}</ion-badge>
+            </div>
+
+            <div class="senha-ativa-numero">{{ senha.numero }}</div>
+
+            <div class="senha-ativa-meta">
+              <span>Tipo: <strong>{{ senha.tipo }}</strong></span>
+              <span>Guichê: <strong>{{ senha.guiche || '-' }}</strong></span>
+              <span>Chamadas: <strong>{{ senha.chamadas ?? 0 }}</strong></span>
+            </div>
+
+            <div class="acoes-senha">
+              <ion-button
+                expand="block"
+                fill="outline"
+                [disabled]="carregando()"
+                (click)="chamarNovamente()">
+                <ion-icon slot="start" name="refresh-outline"></ion-icon>
+                Chamar Novamente
+              </ion-button>
+
+              <ion-button
+                expand="block"
+                color="secondary"
+                [disabled]="carregando() || senha.estado === 'EM_ATENDIMENTO' || senha.estado === 'ATENDIDA'"
+                (click)="iniciarAtendimento()">
+                <ion-icon slot="start" name="play-outline"></ion-icon>
+                Iniciar
+              </ion-button>
+
+              <ion-button
+                expand="block"
+                color="success"
+                [disabled]="carregando() || senha.estado !== 'EM_ATENDIMENTO'"
+                (click)="finalizarAtendimento()">
+                <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                Finalizar
+              </ion-button>
+            </div>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card class="card-painel">
+      <ion-card-header>
+        <div class="header-painel-tv">
+          <div>
+            <ion-card-subtitle>Monitor em tempo real</ion-card-subtitle>
+            <ion-card-title>Últimas Senhas Chamadas</ion-card-title>
+          </div>
+          <ion-button fill="clear" size="small" (click)="carregarPainel()">
+            <ion-icon slot="icon-only" name="tv-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        @if (ultimasSenhas().length === 0) {
+          <p class="texto-vazio">Nenhuma senha chamada até o momento.</p>
+        } @else {
+          <ion-list lines="full" class="lista-painel">
+            @for (item of ultimasSenhas(); track item.id) {
+              <ion-item class="item-painel">
+                <div class="item-painel-conteudo">
+                  <div>
+                    <strong class="numero-lista">{{ item.numero }}</strong>
+                    <span class="tipo-lista">({{ item.tipo }})</span>
+                    <div class="guiche-lista">{{ item.guiche || 'Sem guichê' }}</div>
+                  </div>
+                  <ion-badge color="medium">{{ item.estado }}</ion-badge>
+                </div>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
